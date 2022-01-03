@@ -168,6 +168,18 @@ printf("value %d set to bean's array property (name=\"%s\") at %d \n", value2, p
 ```
 
 ### Relation properties
+For relation properties, you can use setRelation() to set the relation property value, i.e. set the relation between two beans.
+```
+...
+Property* p_r1 = world->defineRelation("r1");
+bean1 = world->newBean();
+bean2 = world->newBean();
+bean1->setRelation(p_r1, bean2);
+objectId = bean1->getObjectId(p_r1);
+printf("Relation created: subjectId=%d, relation=\"%s\", objectId=%d \n", bean1->getId(), p_r1->getName().c_str(), objectId);
+...
+```
+Note you can use Bean::getObjectId() to get the value of a relation property, which is the id of the object bean of the triple.
 
 ### Add native data
 
