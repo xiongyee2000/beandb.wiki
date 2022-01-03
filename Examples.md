@@ -69,6 +69,48 @@ db.disconnect();
 ```
 
 ### Undefine global properties
+It is quite simple to undefine a global property.
+
+```
+SqliteBeanDB db(g_tmpDBDir);
+BeanWorld* world = nullptr;
+Bean* bean1 = nullptr;
+Bean* bean2 = nullptr;
+oidType beanId_1 = 0;
+oidType beanId_2 = 0;
+
+db.reInit();
+db.connect();
+world = db.getWorld();
+
+Property* p_int = world->defineProperty("p_int", Property::IntType);
+bean1 = world->newBean();
+bean2 = world->newBean();
+beanId_1 = bean1->getId();
+beanId_2 = bean2->getId();
+bean1->set(p_int, 1);
+printf("Bean1 property set: property name=\"%s\", value=%d \n", p_int->getName().c_str(), bean1->get(p_int).asInt());
+bean2->set(p_int, 2);
+printf("Bean2 property set: property name=\"%s\", value=%d \n", p_int->getName().c_str(), bean2->get(p_int).asInt());
+
+world->undefineProperty(p_int);
+printf("property p_int undefined \n");
+if (!bean1->isMember("p_int")) {
+    printf("bean1 does not have property p_int now. \n");
+} else {
+    printf("error occurred \n");
+}
+
+if (!bean2->isMember("p_int")) {
+    printf("bean2 does not have property p_int now. \n");
+} else {
+    printf("error occurred \n");
+}
+
+db.disconnect();
+```
+Note once a global property is undefined, the property existing on all beans will be deleted.
+
 
 ### Create bean instance
 
