@@ -113,8 +113,18 @@ Note once a global property is undefined, the property existing on all beans wil
 
 
 ### Create bean instance
+Use World::newBean() method to create a bean instance.
 
-### Promary properties
+```
+db.connect();
+world = db.getWorld();
+
+bean = world->newBean();
+printf("Bean created: id=%d \n", bean->getId());
+```
+Note a bean does not contain any property when it is created, i.e. it is an empty instance.
+
+### Primary properties
 
 ### Array properties
 
