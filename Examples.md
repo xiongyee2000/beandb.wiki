@@ -209,6 +209,31 @@ printf("objectId=%d \n", bean1->getObjectId(r_array_1, 1));
 
 ### Add native data
 
+```
+SqliteBeanDB db(g_tmpDBDir);
+BeanWorld* world = nullptr;
+Bean* bean = nullptr;
+Json::Value nativeData;
+
+nativeData["root"] = Json::Value(Json::objectValue);
+nativeData["root"]["np1"] = 1;
+nativeData["root"]["np2"] = "dummy";
+
+db.reInit();
+db.connect();
+world = db.getWorld();
+
+bean = world->newBean();
+bean->setNativeData(nativeData);
+nativeData = Json::Value::nullRef;
+nativeData = bean->getNativeData();
+
+printf("Bean's nativeData: \"%s\" \n", nativeData.toStyledString().c_str());
+
+db.disconnect();
+```
+
+
 ### Save bean
 
 ### Delete bean properties
