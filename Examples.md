@@ -1,7 +1,33 @@
-# BeanDB 
+### Connect to database
 
-#### Introduction
-BeanDB is a small and well designed object database engine.
+### Define global properties
 
-#### Application Domain
-BeanDB is aimed to be used on database based applications running on "rich" devices, e.g. autonomous driving related vehicle applications, or some AIoT device side applications.
+### Undefine global properties
+
+### Create bean instance
+
+### Promary properties
+
+### Array properties
+
+### Relation properties
+
+### Add native data
+
+### Save bean
+
+### Delete bean properties
+
+### Delete bean properties
+
+### Delete bean properties
+
+### Delete bean properties
+
+### Delete bean properties
+### Delete bean properties
+
+### Delete bean properties
+
+### Delete bean properties
+
