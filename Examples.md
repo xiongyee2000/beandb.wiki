@@ -560,7 +560,220 @@ void example_page()
 Note the page instance shall be deleted when it is not going to be used any more.
 
 ### Property based search
+BeanDB provides basic property value based search.
 
+ **Example codes for search conditions as "=="** 
+
+```
+void example_world_findEqual()
+{
+    SqliteBeanDB testdb(g_tmpDBDir);
+    BeanWorld *world = nullptr;
+    TestHelper testHelper;
+    int err = 0;
+    Json::Value value;
+    BeanIdPage* page = nullptr;
+
+    testdb.reInit();
+    testdb.connect();
+    world = testdb.getWorld();
+    initTestHelper(testHelper, world);
+
+    Bean* bean1 = world->newBean();
+    Bean* bean2 = world->newBean();
+
+    bean1->set(testHelper.p_str, "hello");
+    bean1->set(testHelper.p_bool_0, false);
+    bean1->set(testHelper.p_int, 1);
+    bean1->set(testHelper.p_uint, 2U);
+
+    bean2->set(testHelper.p_str, "hello");
+    bean2->set(testHelper.p_bool_0, false);
+    bean2->set(testHelper.p_int, 1);
+    bean2->set(testHelper.p_uint, 2U);
+
+    page = world->findEqual(testHelper.p_str, "hello");
+    for (size_t i = 0; i < page->size(); i++)
+    {
+        printf("bean: id=%d, property=%s, value=%s \n", 
+            page->at(i),
+            testHelper.p_str->getName().c_str(),
+            world->getBean(page->at(i))->get(testHelper.p_str).asCString());
+    }
+    if (page != nullptr) delete page;
+
+    page = world->findEqual(testHelper.p_bool_0, false);
+    for (size_t i = 0; i < page->size(); i++)
+    {
+        printf("bean: id=%d, property=%s, value=%s \n", 
+            page->at(i),
+            testHelper.p_bool_0->getName().c_str(),
+            world->getBean(page->at(i))->get(testHelper.p_bool_0).asBool() ? "true" : "false");
+    }
+    if (page != nullptr) delete page;
+
+    page = world->findEqual(testHelper.p_int, (int_t)1);
+    for (size_t i = 0; i < page->size(); i++)
+    {
+        printf("bean: id=%d, property=%s, value=%d \n", 
+            page->at(i),
+            testHelper.p_int->getName().c_str(),
+            world->getBean(page->at(i))->get(testHelper.p_int).asInt());
+    }
+    if (page != nullptr) delete page;
+
+    page = world->findEqual(testHelper.p_uint, (uint_t)2U);
+    for (size_t i = 0; i < page->size(); i++)
+    {
+        printf("bean: id=%d, property=%s, value=%u \n", 
+            page->at(i),
+            testHelper.p_uint->getName().c_str(),
+            world->getBean(page->at(i))->get(testHelper.p_uint).asUInt());
+    }
+    if (page != nullptr) delete page;
+
+    testdb.disconnect();
+}
+```
+
+
+ **Example codes for search conditions as ">=":** 
+
+```
+void example_world_findGreaterEqual()
+{
+    SqliteBeanDB testdb(g_tmpDBDir);
+    BeanWorld *world = nullptr;
+    TestHelper testHelper;
+    int err = 0;
+    Json::Value value;
+    BeanIdPage* page = nullptr;
+
+    testdb.reInit();
+    testdb.connect();
+    world = testdb.getWorld();
+    initTestHelper(testHelper, world);
+
+    Bean* bean1 = world->newBean();
+    Bean* bean2 = world->newBean();
+    Bean* bean3 = world->newBean();
+
+    find_beanInit(testHelper, bean1, bean2, bean3);
+
+    page = world->findGreaterEqual(testHelper.p_real, 0.0);
+    if (page != nullptr && page->size() == 3) {
+        printf("There are %d bean(s) whose property (name=%s) value is greater equal to 0.0. \n", 
+            page->size(), testHelper.p_real->getName().c_str());
+    } else {
+        printf("error occurred \n");
+    }
+    if (page != nullptr) delete page;
+
+    page = world->findGreaterEqual(testHelper.p_real, 1.0);
+    if (page != nullptr && page->size() == 3) {
+        printf("There are %d bean(s) whose property (name=%s) value is greater equal to 1.0. \n", 
+            page->size(), testHelper.p_real->getName().c_str());
+    } else {
+        printf("error occurred \n");
+    }
+    if (page != nullptr) delete page;
+
+    page = world->findGreaterEqual(testHelper.p_real, 2.0);
+    if (page != nullptr && page->size() == 2) {
+        printf("There are %d bean(s) whose property (name=%s) value is greater equal to 2.0. \n", 
+            page->size(), testHelper.p_real->getName().c_str());
+    } else {
+        printf("error occurred \n");
+    }
+    if (page != nullptr) delete page;
+
+    page = world->findGreaterEqual(testHelper.p_real, 3.0);
+    if (page != nullptr && page->size() == 1) {
+        printf("There are %d bean(s) whose property (name=%s) value is greater equal to 3.0. \n", 
+            page->size(), testHelper.p_real->getName().c_str());
+    } else {
+        printf("error occurred \n");
+    }
+    if (page != nullptr) delete page;
+
+    testdb.disconnect();
+}
+
+
+```
+
+
+ **Example codes for search conditions as "like" (only applicable to string type)：** 
+
+
+```
+void example_world_findLike()
+{
+    SqliteBeanDB db(g_tmpDBDir);
+    BeanWorld *world = nullptr;
+    TestHelper testHelper;
+    int err = 0;
+    Json::Value value;
+    BeanIdPage* page = nullptr;
+
+    db.reInit();
+    db.connect();
+    world = db.getWorld();
+    initTestHelper(testHelper, world);
+
+    Bean* bean1 = world->newBean();
+    oidType beanId_1 = bean1->getId();
+    Bean* bean2 = world->newBean();
+    oidType beanId_2= bean2->getId();
+    Bean* bean3 = world->newBean();
+    oidType beanId_3 = bean3->getId();
+
+    bean1->set(testHelper.p_str, "beandb");
+    bean2->set(testHelper.p_str, "is");
+    bean3->set(testHelper.p_str, "amazing!");
+
+    bean1->addArray(testHelper.p_array_str);
+    bean2->addArray(testHelper.p_array_str);
+    bean3->addArray(testHelper.p_array_str);
+
+    bean1->append(testHelper.p_array_str, "bean1 #1");
+    bean1->append(testHelper.p_array_str, "bean1 #2");
+    bean2->append(testHelper.p_array_str, "bean2 #1");
+    bean2->append(testHelper.p_array_str, "bean2 #2");
+    bean3->append(testHelper.p_array_str, "bean3 #1");
+    bean3->append(testHelper.p_array_str, "bean3 #2");
+
+    page = world->findLike(testHelper.p_str, "%a%");
+    if (page != nullptr && page->size() > 0) {
+        for (size_t i = 0; i < page->size(); i++)
+        {
+            printf("bean: id=%d, property=%s, value=%s \n", page->at(i), 
+                testHelper.p_str->getName().c_str(),  
+                world->getBean(page->at(i))->get(testHelper.p_str).asCString());
+        }
+    } else {
+        printf("error occurred \n");
+    }
+    if (page != nullptr) delete page;
+
+    page = world->findLike(testHelper.p_array_str, "bean1%");
+    if (page != nullptr && page->size() > 0) {
+        for (size_t i = 0; i < page->size(); i++)
+        {
+            printf("bean: id=%d, property=%s \n", page->at(i), 
+                testHelper.p_str->getName().c_str());
+        }
+    } else {
+        printf("error occurred \n");
+    }
+    if (page != nullptr) delete page;
+
+    db.disconnect();
+}
+```
+
+Other conditions like "<"/"<=" are supported in BeanDB's property value based search. Check doxygen documentations for more detail.
+基于属性值的查询还支持"<"/"<="等条件，详情参见doxygen文档。
 
 ### Search subjects by given object
 
