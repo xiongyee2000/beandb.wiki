@@ -308,6 +308,74 @@ Bean::remove(Property* property) Method is used to delete a property of a bean.
 ```
 This method can be used to delete either a primary property, primary array property, relation property, or array relation property.
 
+### Delete element from an array property
+Bean::removeAt() is used to delete an element from an array property (either primary/relation).
+```
+    ...
+    db.connect();
+    world = db.getWorld();
+
+    Property* p_array_int = world->defineArrayProperty("p_array_int", Property::IntType);
+    Property* r_array = world->defineArrayRelation("r_array");
+
+    bean1 = world->newBean();
+    bean1->addArray(p_array_int);
+    bean1->append(p_array_int, 0);
+    bean1->append(p_array_int, 1);
+    printf("Bean array property (name=\"%s\") has %d elements. \n", p_array_int->getName().c_str(), bean1->size(p_array_int));
+    bean1->removeAt(p_array_int, 0);
+    if (bean1->getAt(p_array_int, 0).asInt() == 1) 
+        printf("Bean array property (name=\"%s\") removed at index 0. \n", p_array_int->getName().c_str());
+    else
+        printf("error occurred\n");
+
+    bean2 = world->newBean();
+    bean3 = world->newBean();
+
+    bean1->addArray(r_array);
+    bean1->appendRelation(r_array, bean2);
+    bean1->appendRelation(r_array, bean3);
+    printf("Bean array relation (name=\"%s\") has %d elements. \n", r_array->getName().c_str(), bean1->size(r_array));
+    bean1->removeAt(r_array, 0);
+    if (bean1->getObjectId(r_array, 0) == bean3->getId()) 
+        printf("Bean array relation (name=\"%s\") removed at index 0. \n", r_array->getName().c_str());
+    else
+        printf("error occurred\n");
+
+    db.disconnect();
+    ...
+```
+
+### Delete native data
+
+```
+    ...
+    Json::Value nativeData;
+
+    nativeData["root"] = Json::Value(Json::objectValue);
+    nativeData["root"]["np1"] = 1;
+    nativeData["root"]["np2"] = "dummy";
+
+    db.reInit();
+    db.connect();
+    world = db.getWorld();
+
+    bean = world->newBean();
+    bean->setNativeData(nativeData);
+    nativeData = Json::Value::nullRef;
+    nativeData = bean->getNativeData();
+
+    printf("Bean's nativeData: \"%s\" \n", nativeData.toStyledString().c_str());
+
+    bean->removeNativeData();
+    nativeData = bean->getNativeData();
+    if (nativeData.isNull())
+        printf("native data removed \n"); 
+    else
+        printf("error occurred\n");
+    ...
+```
+
 
 ### Load bean from database
 
