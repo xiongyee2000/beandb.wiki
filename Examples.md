@@ -18,16 +18,27 @@
 
 ### Delete bean properties
 
-### Delete bean properties
+### Load bean from database
 
-### Delete bean properties
+### Unload bean from world
 
-### Delete bean properties
+### Delete bean
 
-### Delete bean properties
-### Delete bean properties
+### Unload all beans
 
-### Delete bean properties
+### Load all data from database
 
-### Delete bean properties
+### Unload all data from world
+
+### Pages
+
+### Property based search
+
+### Pages
+
+### Search subjects by given object
+
+### Search all subjects of a relation property
+
+### Search all objects of a relation property
 
