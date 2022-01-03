@@ -125,7 +125,7 @@ printf("Bean created: id=%d \n", bean->getId());
 Note a bean does not contain any property when it is created, i.e. it is an empty instance.
 
 ### Primary properties
-For a property of primary type, you can use get()/set() to get or set the property value.
+For primary properties, you can use get()/set() to get or set the property value.
 
 ```
 ...
@@ -141,6 +141,31 @@ printf("Bean property set: name=\"%s\", value=%d \n", p_int->getName().c_str(), 
 Note the get() method will return a Json::Value object, and you need to use type casting to get the primary value.
 
 ### Array properties
+For array properties, you must add it to a bean first, and then call append() to append elements. 
+```
+Property* p_array_int = world->defineArrayProperty("p_array_int", Property::IntType);
+bean = world->newBean();
+bean->addArray(p_array_int);
+printf("array property \"%s\" added for bean (id=%d, value=%d) \n", p_array_int->getName().c_str(), bean->getId());
+
+bean->append(p_array_int, 0);
+value1 = bean->getAt(p_array_int, 0).asInt();
+printf("value of p_array_int[0]: %d\n", value1);
+
+bean->append(p_array_int, 1);
+value2 = bean->getAt(p_array_int, 1).asInt();
+printf("value of p_array_int[1]: %d\n", value2);
+```
+
+For array properties, you can call getAt()/setAt() to get/set the value of a given element. 
+```
+bean->setAt(p_array_int, 0, 100);
+value1 = bean->getAt(p_array_int, 0).asInt();
+printf("value %d set to bean's array property (name=\"%s\") at %d \n", value1,  p_array_int->getName().c_str(), 0);
+bean->setAt(p_array_int, 1, 101);
+value2 = bean->getAt(p_array_int, 1).asInt();
+printf("value %d set to bean's array property (name=\"%s\") at %d \n", value2, p_array_int->getName().c_str(), 1);
+```
 
 ### Relation properties
 
