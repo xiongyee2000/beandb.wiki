@@ -168,7 +168,7 @@ printf("value %d set to bean's array property (name=\"%s\") at %d \n", value2, p
 ```
 
 ### Relation properties
-For relation properties, you can use setRelation() to set the relation property value, i.e. set the relation between two beans.
+For relation properties, you can use getRelation()/setRelation() to get/set the relation property value, i.e. set the relation between two beans.
 ```
 ...
 Property* p_r1 = world->defineRelation("r1");
@@ -179,7 +179,7 @@ objectId = bean1->getRelation(p_r1);
 printf("Relation created: subjectId=%d, relation=\"%s\", objectId=%d \n", bean1->getId(), p_r1->getName().c_str(), objectId);
 ...
 ```
-Note you can use Bean::getRelation() to get the value of a relation property, which is the id of the object bean of the triple.
+Note getRelation() returns the id of the object bean of the relation triple.
 
 ### Relation array properties
 For relation array relation properties, you must add it to bean instance first, and then use appendRelation() to append elements.
