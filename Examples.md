@@ -175,11 +175,11 @@ Property* p_r1 = world->defineRelation("r1");
 bean1 = world->newBean();
 bean2 = world->newBean();
 bean1->setRelation(p_r1, bean2);
-objectId = bean1->getObjectId(p_r1);
+objectId = bean1->getRelation(p_r1);
 printf("Relation created: subjectId=%d, relation=\"%s\", objectId=%d \n", bean1->getId(), p_r1->getName().c_str(), objectId);
 ...
 ```
-Note you can use Bean::getObjectId() to get the value of a relation property, which is the id of the object bean of the triple.
+Note you can use Bean::getRelation() to get the value of a relation property, which is the id of the object bean of the triple.
 
 ### Relation array properties
 For relation array relation properties, you must add it to bean instance first, and then use appendRelation() to append elements.
@@ -192,18 +192,18 @@ bean1->addArray(r_array_1);
 bean1->appendRelation(r_array_1, bean2);
 bean1->appendRelation(r_array_1, bean3);
 printf("Bean's (id=%d) relations (name=\"%s\"): \n", bean1->getId(), r_array_1->getName().c_str());
-printf("objectId=%d \n", bean1->getObjectId(r_array_1, 0));
-printf("objectId=%d \n", bean1->getObjectId(r_array_1, 1));
+printf("objectId=%d \n", bean1->getRelationAt(r_array_1, 0));
+printf("objectId=%d \n", bean1->getRelationAt(r_array_1, 1));
 ```
 
-For relation array properties, you can call getObjectId()/setRelationAt() to get/set the value of an array property element.
+For relation array properties, you can call getRelationAt()/setRelationAt() to get/set the value of an array property element.
 
 ```
 bean1->setRelationAt(r_array_1, 0, bean1);
 bean1->setRelationAt(r_array_1, 1, bean1);
 printf("Bean's (id=%d) relations (name=\"%s\"): \n", bean1->getId(), r_array_1->getName().c_str());
-printf("objectId=%d \n", bean1->getObjectId(r_array_1, 0));
-printf("objectId=%d \n", bean1->getObjectId(r_array_1, 1));
+printf("objectId=%d \n", bean1->getRelationAt(r_array_1, 0));
+printf("objectId=%d \n", bean1->getRelationAt(r_array_1, 1));
 ```
 
 ### Add native data
@@ -286,9 +286,9 @@ Bean::remove(Property* property) Method is used to delete a property of a bean.
     bean2 = world->newBean();
     bean3 = world->newBean();
     bean1->setRelation(r1, bean2);
-    printf("Bean relation set: relation name=\"%s\", objectBeanId=%d \n", r1->getName().c_str(), bean1->getObjectId(r1));
+    printf("Bean relation set: relation name=\"%s\", objectBeanId=%d \n", r1->getName().c_str(), bean1->getRelation(r1));
     bean1->remove(r1);
-    if (bean1->getObjectId(r1) == 0)
+    if (bean1->getRelation(r1) == 0)
         printf("Bean relation (name=\"%s\") removed. \n", r1->getName().c_str());
     else
         printf("error occurred\n");
@@ -337,7 +337,7 @@ Bean::removeAt() is used to delete an element from an array property (either pri
     bean1->appendRelation(r_array, bean3);
     printf("Bean array relation (name=\"%s\") has %d elements. \n", r_array->getName().c_str(), bean1->size(r_array));
     bean1->removeAt(r_array, 0);
-    if (bean1->getObjectId(r_array, 0) == bean3->getId()) 
+    if (bean1->getRelationAt(r_array, 0) == bean3->getId()) 
         printf("Bean array relation (name=\"%s\") removed at index 0. \n", r_array->getName().c_str());
     else
         printf("error occurred\n");
