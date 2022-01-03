@@ -140,8 +140,8 @@ printf("Bean property set: name=\"%s\", value=%d \n", p_int->getName().c_str(), 
 ```
 Note the get() method will return a Json::Value object, and you need to use type casting to get the primary value.
 
-### Array properties
-For array properties, you must add it to a bean first, and then call append() to append elements. 
+### Primary array properties
+For primary array properties, you must add it to a bean first, and then call append() to append elements. 
 ```
 Property* p_array_int = world->defineArrayProperty("p_array_int", Property::IntType);
 bean = world->newBean();
@@ -157,7 +157,7 @@ value2 = bean->getAt(p_array_int, 1).asInt();
 printf("value of p_array_int[1]: %d\n", value2);
 ```
 
-For array properties, you can call getAt()/setAt() to get/set the value of a given element. 
+For primary array properties, you can call getAt()/setAt() to get/set the value of a given element. 
 ```
 bean->setAt(p_array_int, 0, 100);
 value1 = bean->getAt(p_array_int, 0).asInt();
@@ -181,8 +181,8 @@ printf("Relation created: subjectId=%d, relation=\"%s\", objectId=%d \n", bean1-
 ```
 Note you can use Bean::getObjectId() to get the value of a relation property, which is the id of the object bean of the triple.
 
-### Array relation properties
-For array relation properties, you must add it to bean instance first, and then use appendRelation() to append elements.
+### Relation array properties
+For relation array relation properties, you must add it to bean instance first, and then use appendRelation() to append elements.
 ```
 Property* r_array_1 = world->defineArrayRelation("r_array_1");
 bean1 = world->newBean();
@@ -196,8 +196,7 @@ printf("objectId=%d \n", bean1->getObjectId(r_array_1, 0));
 printf("objectId=%d \n", bean1->getObjectId(r_array_1, 1));
 ```
 
-对于序列关系属性，可以调用getObjectId()/setRelationAt()来获取/设置序列属性值。
-For array relation properties, you can call getObjectId()/setRelationAt() to get/set the value of an array property element.
+For relation array properties, you can call getObjectId()/setRelationAt() to get/set the value of an array property element.
 
 ```
 bean1->setRelationAt(r_array_1, 0, bean1);
@@ -253,6 +252,62 @@ Note the default value of saveAtOnce in Bean::set(Property* property,  const Jso
 
 
 ### Delete bean properties
+Bean::remove(Property* property) Method is used to delete a property of a bean.
+
+```
+    ...
+    db.connect();
+    world = db.getWorld();
+
+    Property* p_int = world->defineProperty("p_int", Property::IntType);
+    Property* r1 = world->defineRelation("r1");
+    Property* p_array_int = world->defineArrayProperty("p_array_int", Property::IntType);
+    Property* r_array = world->defineArrayRelation("r_array");
+
+    bean1 = world->newBean();
+    bean1->set(p_int, 1);
+    printf("Bean property set: property name=\"%s\", value=%d \n", p_int->getName().c_str(), bean1->get(p_int).asInt());
+    bean1->remove(p_int);
+    if (bean1->get(p_int).isNull())
+        printf("Bean property (name=\"%s\") removed. \n", p_int->getName().c_str());
+    else 
+        printf("error occurred\n");
+
+    bean1->addArray(p_array_int);
+    bean1->append(p_array_int, 0);
+    bean1->append(p_array_int, 1);
+    printf("Bean array property (name=\"%s\") has %d elements. \n", p_array_int->getName().c_str(), bean1->size(p_array_int));
+    bean1->remove(p_array_int);
+    if (bean1->size(p_array_int) == 0) 
+        printf("Bean array property (name=\"%s\") removed. \n", p_array_int->getName().c_str());
+    else
+        printf("error occurred\n");
+
+    bean2 = world->newBean();
+    bean3 = world->newBean();
+    bean1->setRelation(r1, bean2);
+    printf("Bean relation set: relation name=\"%s\", objectBeanId=%d \n", r1->getName().c_str(), bean1->getObjectId(r1));
+    bean1->remove(r1);
+    if (bean1->getObjectId(r1) == 0)
+        printf("Bean relation (name=\"%s\") removed. \n", r1->getName().c_str());
+    else
+        printf("error occurred\n");
+
+    bean1->addArray(r_array);
+    bean1->appendRelation(r_array, bean2);
+    bean1->appendRelation(r_array, bean3);
+    printf("Bean array relation (name=\"%s\") has %d elements. \n", r_array->getName().c_str(), bean1->size(r_array));
+    bean1->remove(r_array);
+    if (bean1->size(r_array) == 0) 
+        printf("Bean array relation (name=\"%s\") removed. \n", r_array->getName().c_str());
+    else
+        printf("error occurred\n");
+
+    db.disconnect();
+    ...
+```
+This method can be used to delete either a primary property, primary array property, relation property, or array relation property.
+
 
 ### Load bean from database
 
