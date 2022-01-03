@@ -235,6 +235,22 @@ db.disconnect();
 
 
 ### Save bean
+Bean::save() method is used to save bean data into the database.
+```
+    ...
+    bean = world->newBean();
+    p_int = world->getProperty("p_int");
+    p_bool = world->getProperty("p_bool");
+    p_str = world->getProperty("p_str");
+    bean->set(p_int, 1, false);
+    bean->set(p_bool, true, false);
+    bean->set(p_str, "str", false);
+    bean->save();
+    printf("Bean property values saved \n");
+    ...
+```
+Note the default value of saveAtOnce in Bean::set(Property* property,  const Json::Value& value, bool saveAtOnce) is true (save at once). If set to false, the changes will not be written to database until user call save(). Generally speaking, it can achieve better performance by calling multiple set() with saveAtOnce set to false and then calling one save().
+
 
 ### Delete bean properties
 
