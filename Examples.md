@@ -415,8 +415,26 @@ getBean() will firstly look up the bean by id in the bean set cached by the worl
 * If loadFromDB is false, then return null;
 
 ### Unload bean from world
+Bean::unloadBean(oidType id) is used to unload a bean, i.e. remove it from the cache in the world.
+
+```
+    ...
+    bean = world->getBean(1);
+    ...
+    world->unloadBean(bean);
+    ...
+```
 
 ### Delete bean
+
+```
+    ...
+    bean = world->getBean(1);
+    ...
+    world->deleteBean(bean);
+    ...
+```
+Note the method will permanently delete the bean from the database. And all relations pointing to this bean will be removed (similar to the operation of deleting a foreign key in the relational database).
 
 ### Unload all beans
 
