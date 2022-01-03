@@ -773,11 +773,184 @@ void example_world_findLike()
 ```
 
 Other conditions like "<"/"<=" are supported in BeanDB's property value based search. Check doxygen documentations for more detail.
-基于属性值的查询还支持"<"/"<="等条件，详情参见doxygen文档。
 
 ### Search subjects by given object
+To search subjects by a given object, you can still use the World::findEqual() method, as shown below:
+
+```
+SqliteBeanDB testdb(g_tmpDBDir);
+BeanWorld *world = nullptr;
+TestHelper testHelper;
+int err = 0;
+Json::Value value;
+BeanIdPage* page = nullptr;
+
+testdb.reInit();
+testdb.connect();
+world = testdb.getWorld();
+initTestHelper(testHelper, world);
+
+Bean* bean1 = world->newBean();
+Bean* bean2 = world->newBean();
+Bean* bean3 = world->newBean();
+oidType beanId_1 = bean1->getId();
+oidType beanId_2 = bean2->getId();
+oidType beanId_3 = bean3->getId();
+
+bean1->setRelation(testHelper.r1, bean3);
+bean2->setRelation(testHelper.r1, bean3);
+bean3->setRelation(testHelper.r1, bean3);
+bean1->addArray(testHelper.r_array_1);
+bean2->addArray(testHelper.r_array_1);
+bean3->addArray(testHelper.r_array_1);
+bean1->appendRelation(testHelper.r_array_1, bean1);
+bean1->appendRelation(testHelper.r_array_1, bean2);
+bean1->appendRelation(testHelper.r_array_1, bean3);
+bean2->appendRelation(testHelper.r_array_1, bean1);
+bean2->appendRelation(testHelper.r_array_1, bean2);
+bean2->appendRelation(testHelper.r_array_1, bean3);
+bean3->appendRelation(testHelper.r_array_1, bean1);
+bean3->appendRelation(testHelper.r_array_1, bean2);
+bean3->appendRelation(testHelper.r_array_1, bean3);
+
+page = world->findEqual(testHelper.r1, bean3->getId());
+if (page != nullptr) {
+    printf("All beans that are subjects of bean3 on relation (name=%s): \n", 
+        testHelper.r1->getName().c_str());
+    do {
+        for (size_t i = 0; i < page->size(); i++) {
+            printf("  bean: id=%d \n", page->at(i));
+        } 
+    } while (page->next() == 0);
+    delete page;
+} else {
+    printf("error occurred \n");
+}
+
+page = world->findEqual(testHelper.r_array_1, bean1->getId());
+if (page != nullptr) {
+    printf("All beans that are subjects of bean1 on relation (name=%s): \n", 
+        testHelper.r_array_1->getName().c_str());
+    do {
+        for (size_t i = 0; i < page->size(); i++) {
+            printf("  bean: id=%d \n", page->at(i));
+        } 
+    } while (page->next() == 0);
+     delete page;
+} else {
+    printf("error occurred \n");
+}
+
+testdb.disconnect();
+```
 
 ### Search all subjects of a relation property
+World::findSubjects() is used to search all beans that are subjects of a given relation property.
+
+```
+
+void example_findSubjects()
+{
+    SqliteBeanDB testdb(g_tmpDBDir);
+    BeanWorld *world = nullptr;
+    TestHelper testHelper;
+    int err = 0;
+    Json::Value value;
+    BeanIdPage* page = nullptr;
+
+    testdb.reInit();
+    testdb.connect();
+    world = testdb.getWorld();
+    initTestHelper(testHelper, world);
+
+    Bean* bean1 = world->newBean();
+    Bean* bean2 = world->newBean();
+    Bean* bean3 = world->newBean();
+
+    bean1->setRelation(testHelper.r1, bean3);
+    bean2->setRelation(testHelper.r1, bean3);
+    page = world->findSubjects(testHelper.r1);
+    if (page != nullptr && page->size() == 2) {
+        printf("property r1 has %d subjects: \n", page->size());
+        printf("  bean: id=%d \n", page->at(0));
+        printf("  bean: id=%d \n", page->at(1));
+    } else {
+        printf("error ocurred \n");
+    }
+    if (page != nullptr) delete page;
+
+    bean1->addArray(testHelper.r_array_1);
+    bean2->addArray(testHelper.r_array_1);
+    bean1->appendRelation(testHelper.r_array_1, bean1);
+    bean1->appendRelation(testHelper.r_array_1, bean2);
+    bean2->appendRelation(testHelper.r_array_1, bean1);
+    bean2->appendRelation(testHelper.r_array_1, bean2);
+    page = world->findSubjects(testHelper.r_array_1);
+    if (page != nullptr && page->size() == 2) {
+        printf("property r_array_1 has %d subjects: \n", page->size());
+        printf("  bean: id=%d \n", page->at(0));
+        printf("  bean: id=%d \n", page->at(1));
+    } else {
+        printf("error ocurred \n");
+    }
+    if (page != nullptr) delete page;
+
+    testdb.disconnect();
+}
+```
 
 ### Search all objects of a relation property
+World::getObjects() is used to search all beans that are objects of a given relation property.
+
+```
+void example_world_findObjects()
+{
+    SqliteBeanDB testdb(g_tmpDBDir);
+    BeanWorld *world = nullptr;
+    TestHelper testHelper;
+    int err = 0;
+    Json::Value value;
+    BeanIdPage* page = nullptr;
+
+    testdb.reInit();
+    testdb.connect();
+    world = testdb.getWorld();
+    initTestHelper(testHelper, world);
+
+    Bean* bean1 = world->newBean();
+    Bean* bean2 = world->newBean();
+    Bean* bean3 = world->newBean();
+
+    bean1->setRelation(testHelper.r1, bean1);
+    bean2->setRelation(testHelper.r1, bean2);
+    page = world->findObjects(testHelper.r1);
+    if (page != nullptr && page->size() == 2) {
+        printf("property r1 has %d objects: \n", page->size());
+        printf("  bean: id=%d \n", page->at(0));
+        printf("  bean: id=%d \n", page->at(1));
+    } else {
+        printf("error ocurred \n");
+    }
+    if (page != nullptr) delete page;
+
+    bean1->addArray(testHelper.r_array_1);
+    bean2->addArray(testHelper.r_array_1);
+    bean1->appendRelation(testHelper.r_array_1, bean1);
+    bean1->appendRelation(testHelper.r_array_1, bean2);
+    bean2->appendRelation(testHelper.r_array_1, bean2);
+    bean2->appendRelation(testHelper.r_array_1, bean3);
+    page = world->findObjects(testHelper.r_array_1);
+    if (page != nullptr && page->size() == 3) {
+        printf("property r_array_1 has %d objects: \n", page->size());
+        printf("  bean: id=%d \n", page->at(0));
+        printf("  bean: id=%d \n", page->at(1));
+        printf("  bean: id=%d \n", page->at(2));
+    } else {
+        printf("error ocurred \n");
+    }
+    if (page != nullptr) delete page;
+    
+    testdb.disconnect();
+}
+```
 
