@@ -125,6 +125,20 @@ printf("Bean created: id=%d \n", bean->getId());
 Note a bean does not contain any property when it is created, i.e. it is an empty instance.
 
 ### Primary properties
+For a property of primary type, you can use get()/set() to get or set the property value.
+
+```
+...
+Property* p_int = world->defineProperty("p_int", Property::IntType);
+bean = world->newBean();
+bean->set(p_int, 1);
+
+int p_int_value = 0;
+p_int_value = bean->get("p_int").asInt();
+printf("Bean property set: name=\"%s\", value=%d \n", p_int->getName().c_str(), p_int_value);
+...
+```
+Note the get() method will return a Json::Value object, and you need to use type casting to get the primary value.
 
 ### Array properties
 
