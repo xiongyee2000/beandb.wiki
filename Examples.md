@@ -437,10 +437,39 @@ Bean::unloadBean(oidType id) is used to unload a bean, i.e. remove it from the c
 Note the method will permanently delete the bean from the database. And all relations pointing to this bean will be removed (similar to the operation of deleting a foreign key in the relational database).
 
 ### Unload all beans
+World::unloadAllBeans() is used to unload (remove from cache) all loaded beans in the world.
+```
+    ...
+    world->getBean(1);
+    world->getBean(2);
+    if (world->getCachedNumOfBeans() == 2)
+        printf("2 beans loaded \n");
+    else 
+        printf("error occurred \n"); 
+
+    world->unloadAllBeans();
+    if (world->getCachedNumOfBeans() == 0)
+        printf("2 beans unloaded \n");
+    else 
+        printf("error occurred \n"); 
+    ...
+```
+
 
 ### Load all data from database
+World::loadAll() is used to load all data (all global properties and beans) from database ().
+```
+    world->loadAll();
+```
+This method is used for the full-load mode, i.e. load all data from database into memory. For those small-scaled databases, this can greatly improve the time performance, while it will consume more memory space.
 
 ### Unload all data from world
+World::unloadAll() is used to unload all data from the world (clear all).
+
+```
+world->unloadAll();
+```
+This method is usually used to switch from full-load mode to part-load mode.
 
 ### Pages
 
