@@ -181,6 +181,32 @@ printf("Relation created: subjectId=%d, relation=\"%s\", objectId=%d \n", bean1-
 ```
 Note you can use Bean::getObjectId() to get the value of a relation property, which is the id of the object bean of the triple.
 
+### Array relation properties
+For array relation properties, you must add it to bean instance first, and then use appendRelation() to append elements.
+```
+Property* r_array_1 = world->defineArrayRelation("r_array_1");
+bean1 = world->newBean();
+bean2 = world->newBean();
+bean3 = world->newBean();
+bean1->addArray(r_array_1);
+bean1->appendRelation(r_array_1, bean2);
+bean1->appendRelation(r_array_1, bean3);
+printf("Bean's (id=%d) relations (name=\"%s\"): \n", bean1->getId(), r_array_1->getName().c_str());
+printf("objectId=%d \n", bean1->getObjectId(r_array_1, 0));
+printf("objectId=%d \n", bean1->getObjectId(r_array_1, 1));
+```
+
+对于序列关系属性，可以调用getObjectId()/setRelationAt()来获取/设置序列属性值。
+For array relation properties, you can call getObjectId()/setRelationAt() to get/set the value of an array property element.
+
+```
+bean1->setRelationAt(r_array_1, 0, bean1);
+bean1->setRelationAt(r_array_1, 1, bean1);
+printf("Bean's (id=%d) relations (name=\"%s\"): \n", bean1->getId(), r_array_1->getName().c_str());
+printf("objectId=%d \n", bean1->getObjectId(r_array_1, 0));
+printf("objectId=%d \n", bean1->getObjectId(r_array_1, 1));
+```
+
 ### Add native data
 
 ### Save bean
