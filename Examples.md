@@ -43,6 +43,30 @@ As you can see, all previously loaded global properties were unloaded after data
 
 
 ### Define global properties
+In BeanDB, global properties must be defined before they can be used.
+
+```
+const char* g_tmpDBDir = "./examples/data/sqlite_tmp_db";
+
+SqliteBeanDB db(g_tmpDBDir);
+BeanWorld* world = nullptr;
+db.connect();
+world = db.getWorld();
+
+Property* p_int = world->defineProperty("p_int", Property::IntType);
+printf("Property defined: id=%d, name=\"%s\", type=%d, valueType=%d \n", p_int->getId(), p_int->getName().c_str(), p_int->getType(), p_int->getValueType());
+
+Property* p_array_int = world->defineArrayProperty("p_array_int", Property::IntType);
+printf("Property defined: id=%d, name=\"%s\", type=%d, valueType=%d \n", p_array_int->getId(), p_array_int->getName().c_str(), p_array_int->getType(), p_array_int->getValueType());
+
+Property* r1 = world->defineRelation("r1");
+printf("Relation defined: id=%d, name=\"%s\", type=%d, valueType=%d \n", r1->getId(), r1->getName().c_str(), r1->getType(), r1->getValueType());
+
+Property* r_array_1 =  world->defineArrayRelation("r_array_1");
+printf("Relation defined: id=%d, name=\"%s\", type=%d, valueType=%d \n", r_array_1->getId(), r_array_1->getName().c_str(), r_array_1->getType(), r_array_1->getValueType());
+
+db.disconnect();
+```
 
 ### Undefine global properties
 
