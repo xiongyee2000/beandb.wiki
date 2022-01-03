@@ -472,10 +472,95 @@ world->unloadAll();
 This method is usually used to switch from full-load mode to part-load mode.
 
 ### Pages
+BeanDB provides a simple page control: Page.
+
+Page is a template which implements several basic methods for paging:
+
+- getSize()
+- getPageSize()
+- getPageIndex()
+- next()
+- prev()
+- at()
+- gotoPage()
+
+BeanIdPage is a parameterized template class of Page. The usage is as shown below:
+
+```
+void example_page()
+{
+    SqliteBeanDB db(g_sqlite_db_1);
+    BeanWorld* world = nullptr;
+    int err = 0;
+    Bean* bean = nullptr;
+    oidType beanId = 0;
+
+    db.connect();
+    world = db.getWorld();
+
+    BeanIdPage* page = world->getAllBeans(2);
+    printf("world::getAllBeans() called with page size set to %d \n", page->getPageSize());
+    if (page != nullptr) {
+        printf("do forward traverse: \n");
+        do {
+            for (int i = 0; i < page->size(); i++) {
+                printf("bean: id=%d \n", page->at(i));
+            }
+        } while (page->next() == 0);
+
+        printf("do backward traverse: \n");
+        do {
+            for (int i = 0; i < page->size(); i++) {
+                printf("bean: id=%d \n", page->at(i));
+            }
+        } while (page->prev() == 0);
+
+        printf("goto first page...");
+        err = page->gotoPage(0);
+        if (err == 0) {
+            printf("%d elements in the first page: \n", page->size());
+            for (int i = 0; i < page->getPageSize(); i++) {
+                printf("  bean: id=%d \n", page->at(i));
+            }
+        } else {
+            printf("error occurred\n");
+        }
+
+        printf("goto 2nd page...");
+        err = page->gotoPage(1);
+        if (err == 0) {
+            printf("%d elements in the 2nd page: \n", page->size());
+            for (int i = 0; i < page->size(); i++) {
+                printf("  bean: id=%d \n", page->at(i));
+            }
+        } else {
+            printf("2nd page does not exist \n");
+        }
+
+        printf("goto 3rd page...");
+        err = page->gotoPage(2);
+        if (err == 0) {
+            printf("%d elements in the 2n3rd page: \n", page->size());
+            for (int i = 0; i < page->size(); i++) {
+                printf("  bean: id=%d \n", page->at(i));
+            }
+        } else {
+            printf("3rd page does not exist \n");
+        }
+    } else {
+        printf("error occurred\n");
+    }
+
+    if (page != nullptr) delete page;
+
+    db.disconnect();
+}
+```
+
+Note the page instance shall be deleted when it is not going to be used any more.
 
 ### Property based search
 
-### Pages
 
 ### Search subjects by given object
 
