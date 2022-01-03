@@ -378,6 +378,41 @@ Bean::removeAt() is used to delete an element from an array property (either pri
 
 
 ### Load bean from database
+World::getBean(oidType beanId, boolean loadFromDB = true) is used to load a bean from database.
+```
+    ...
+    SqliteBeanDB db(g_sqlite_db_1);
+    BeanWorld* world = nullptr;
+    int err = 0;
+    Bean* bean = nullptr;
+    oidType beanId = 0;
+
+    db.connect();
+    world = db.getWorld();
+    bean = world->getBean(999);
+    if (bean == nullptr)
+        printf("No such bean in db (beanId=%d) \n", 999);
+    else 
+        printf("error occurred \n"); 
+    
+    bean = world->getBean(1);
+    if (bean != nullptr)
+        printf("bean loaded from db (beanId=%d) \n", bean->getId());
+    else 
+        printf("error occurred \n"); 
+
+    bean = world->getBean(1);
+    if (bean != nullptr)
+        printf("bean already loaded from db (beanId=%d) \n", bean->getId());
+    else 
+        printf("error occurred \n"); 
+
+    db.disconnect();
+    ...
+```
+getBean() will firstly look up the bean by id in the bean set cached by the world: if it is found, then return the pointer to the bean; otherwise do following according to the loadFromDB argument:
+* If loadFromDB is true, then try to load it from database: if the bean is found in the database then cache it in the world and return the pointer to the bean; otherwise return null;
+* If loadFromDB is false, then return null;
 
 ### Unload bean from world
 
